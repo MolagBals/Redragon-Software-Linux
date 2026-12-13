@@ -1,24 +1,5 @@
 # Redragon M686 Vampire Elite on Linux
 
-This workspace contains a Linux command-line path to the mouse's existing
-experimental protocol backend, plus reverse-engineering notes from the supplied
-Windows package. It does not install system files or write to the mouse unless
-you run the installer or an explicit apply/read-write command.
-
-## Hardware found on this machine
-
-The connected USB device is the M686 2.4 GHz receiver, VID:PID `25a7:fa34`
-(revision `1300`). The user supplied successful reads for both onboard profiles.
-Profile 1 is saved at `profiles/user-read-profile1.ini`; profile 2 is at
-`profiles/receiver-profile2.ini`. At the captured time, profile 1 reported
-1000 Hz, DPI 400/800/1600/2000/2400 with stage 3 active; profile 2 reported
-125 Hz, DPI 1000/2000/4000/8000/16000 with stage 2 active. Both reads reported
-30% battery and the same button mappings. Raw 69-report dumps are saved under
-`captures/receiver-profile{1,2}-raw.txt`. The M686 also enumerates as
-`25a7:fa35` when connected by USB cable. The vendor `Cfg.ini` lists both IDs and two sensor tables
-(`0x3325`, `0x3335`). Its default DPI stages are 1000/2000/4000/8000/10000 for
-sensor `0x3325`, and 1000/2000/4000/8000/16000 for `0x3335`.
-
 The shipped app is `OemDrv.exe`, a 32-bit native PE (not a .NET program).
 `Lowerdev.dll` imports Windows HID APIs including `HidD_SetFeature`,
 `HidD_GetFeature`, `HidD_SetOutputReport`, `HidD_GetInputReport`, and SetupAPI
