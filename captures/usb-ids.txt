@@ -1,0 +1,1 @@
+Bus 006 Device 002: ID 25a7:fa34 Areson Technology Corp 2.4G Wireless Receiver

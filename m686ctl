@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Guarded wrapper for the experimental Redragon M686 mouse_m908 backend."""
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent
+DEFAULT_BINARY = ROOT / "build" / "mouse_m908"
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        description="Read or explicitly apply M686 settings via mouse_m908."
+    )
+    p.add_argument(
+        "--binary",
+        type=Path,
+        default=Path(os.environ.get("MOUSE_M908", DEFAULT_BINARY)),
+        help="mouse_m908 executable (default: ./build/mouse_m908)",
+    )
+    sub = p.add_subparsers(dest="action", required=True)
+    for action, option, help_text in (
+        ("read", "-R", "read the active profile as an INI-like config"),
+        ("dump", "-D", "read and print raw protocol reports"),
+    ):
+        cmd = sub.add_parser(action, help=help_text)
+        cmd.add_argument(
+            "--output", "-o", default="-",
+            help="output file; default '-' prints to the terminal",
+        )
+        cmd.add_argument(
+            "--force", action="store_true",
+            help="allow replacing an existing output file",
+        )
+        cmd.set_defaults(protocol_option=option)
+
+    apply = sub.add_parser("apply", help="write a config to the mouse (experimental)")
+    apply.add_argument("config", type=Path, help="M686 INI config to send")
+    apply.add_argument(
+        "--confirm-write", action="store_true",
+        help="required extra acknowledgement before any device write",
+    )
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    binary = args.binary.expanduser().resolve()
+    if not binary.is_file():
+        print(f"mouse_m908 executable not found: {binary}\nBuild it with: cmake -S upstream -B build && cmake --build build", file=sys.stderr)
+        return 2
+
+    if args.action in {"read", "dump"}:
+        output = args.output
+        if output != "-":
+            out_path = Path(output).expanduser()
+            if not out_path.parent.exists():
+                print(f"Output directory does not exist: {out_path.parent}", file=sys.stderr)
+                return 2
+            if out_path.exists() and not args.force:
+                print(f"Output exists; pass --force to replace it: {out_path}", file=sys.stderr)
+                return 2
+            output = str(out_path)
+        command = [str(binary), args.protocol_option, output, "-M", "686"]
+    else:
+        config = args.config.expanduser().resolve()
+        if not config.is_file():
+            print(f"Config file not found: {config}", file=sys.stderr)
+            return 2
+        text = config.read_text(encoding="utf-8", errors="replace")
+        if "[profile1]" not in text.lower():
+            print("Refusing: M686 config must contain [profile1].", file=sys.stderr)
+            return 2
+        if not args.confirm_write:
+            print(
+                "Refusing to write: the M686 backend is experimental and its "
+                "own example marks several settings unsupported. Re-run with "
+                "--confirm-write only after reviewing the config and risk.",
+                file=sys.stderr,
+            )
+            return 2
+        if not sys.stdin.isatty():
+            print("Refusing: confirmation requires an interactive terminal.", file=sys.stderr)
+            return 2
+        print(
+            "WARNING: this writes persistent settings to the mouse. The M686 "
+            "backend is experimental; DPI/button/lighting behavior is not "
+            "validated here. Keep another pointing device available.",
+            file=sys.stderr,
+        )
+        try:
+            confirmation = input("Type WRITE M686 to continue: ")
+        except EOFError:
+            return 2
+        if confirmation != "WRITE M686":
+            print("Cancelled; no device write was sent.", file=sys.stderr)
+            return 2
+        command = [str(binary), "-c", str(config), "-M", "686"]
+
+    try:
+        result = subprocess.run(command, check=False)
+    except OSError as exc:
+        print(f"Could not run mouse_m908: {exc}", file=sys.stderr)
+        return 127
+    return result.returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

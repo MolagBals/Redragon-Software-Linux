@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Unofficial Redragon M686 Linux helper</vendor>
+  <action id="org.redragon.m686.read">
+    <description>Read Redragon M686 settings</description>
+    <message>Authentication is required to read settings from the M686.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/redragon-m686/helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">read</annotate>
+  </action>
+  <action id="org.redragon.m686.apply-button">
+    <description>Apply one Redragon M686 button mapping</description>
+    <message>Authentication is required to change one button mapping on the M686.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/redragon-m686/helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">apply-button</annotate>
+  </action>
+  <action id="org.redragon.m686.apply-dpi">
+    <description>Apply Redragon M686 DPI settings</description>
+    <message>Authentication is required to change DPI settings on the M686.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/redragon-m686/helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">apply-dpi</annotate>
+  </action>
+  <action id="org.redragon.m686.apply-lighting">
+    <description>Apply Redragon M686 lighting settings</description>
+    <message>Authentication is required to change lighting settings on the M686.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/libexec/redragon-m686/helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">apply-lighting</annotate>
+  </action>
+</policyconfig>

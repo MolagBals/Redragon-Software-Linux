@@ -1,0 +1,4 @@
+# Grant active local seat users access only to the M686 mouse/receiver.
+# This is for libusb's /dev/bus/usb access; it is not installed automatically.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="25a7", ATTR{idProduct}=="fa34", TAG+="uaccess"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="25a7", ATTR{idProduct}=="fa35", TAG+="uaccess"
