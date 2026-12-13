@@ -1,5 +1,6 @@
 # Redragon M686 Vampire Elite on Linux
 
+## The original Windows software
 The shipped app is `OemDrv.exe`, a 32-bit native PE (not a .NET program).
 `Lowerdev.dll` imports Windows HID APIs including `HidD_SetFeature`,
 `HidD_GetFeature`, `HidD_SetOutputReport`, `HidD_GetInputReport`, and SetupAPI
