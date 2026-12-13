@@ -177,18 +177,6 @@ this environment (no Ghidra/Hopper/IDA provider); no runtime trace of the
 Windows app was made. The Linux implementation in `upstream/` is existing
 community code, not a complete independent protocol reconstruction.
 
-## Repository layout and GitHub notes
-
-This is intended to be committed as one flat repository. `upstream/` is vendored
-source with its `.git` directory removed so GitHub does not see an embedded
-repository; local changes are documented in `UPSTREAM_PATCHES.md`.
-
-Generated files are gitignored: `build/`, `__pycache__/`, `*.pyc`, test/type
-caches, and virtualenvs. `captures/` and `profiles/` are intentional snapshots
-and evidence and are kept. No system files are installed by the workspace
-itself; `install-helper.sh` requires sudo and installs the helper, model, and
-PolicyKit policy under `/usr/local` and `/usr/share`.
-
 ## Files
 
 - `m686ctl` — guarded CLI for read, raw dump, and explicitly confirmed apply.
