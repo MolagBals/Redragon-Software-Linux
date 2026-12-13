@@ -48,7 +48,7 @@ of rebuilding. Otherwise run the build commands above first.
 python3 -m unittest discover -s tests
 ```
 
-The Python suite has 38 tests. The C++ packet helpers can be checked with:
+The Python suite has 39 tests. The C++ packet helpers can be checked with:
 
 ```sh
 g++ -std=c++17 -Iupstream/include/m686 tests/m686_button_packet_test.cpp -o /tmp/m686_button_packet_test && /tmp/m686_button_packet_test
@@ -75,7 +75,9 @@ write the pending profile or contact the device.
 ### Live readback on launch and after each write
 
 At startup the GUI reads profile 1 from the device and replaces the saved or
-captured values with the device's actual DPI, poll rate, and button mappings.
+captured values with the device's actual DPI, poll rate, button mappings, and
+battery percentage. The battery is shown read-only and is not part of the
+write/readback comparison because it is not a settable profile field.
 If the read is unavailable or PolicyKit is cancelled, the GUI keeps the saved
 or captured values and says explicitly that they are not a live read. A
 `Refresh from device` button repeats the read at any time.
@@ -151,7 +153,8 @@ the command runs.
 ## What is known about M686 support
 
 The Linux GUI edits DPI stages, eight button mappings, and the two LED templates
-`rainbow`/`off` for profile 1. Polling rate is displayed read-only because the
+`rainbow`/`off` for profile 1, and shows the battery percentage. Polling rate
+is displayed read-only because the
 upstream code parses the value but never sends it in `write_settings()`. Profile
 2 editing, macros, custom LED color, and lighting speed are not exposed. The
 current dumps match the upstream rainbow template in both profiles. The user has
@@ -188,12 +191,14 @@ community code, not a complete independent protocol reconstruction.
   (GPL-3.0-or-later), including its M686 implementation and example config.
 - `UPSTREAM_PATCHES.md` — local changes to the vendored upstream source.
 - `THIRD_PARTY_NOTICES.md` — license/provenance notes.
+- `LICENSE` — MIT license for this workspace's scripts.
 - `profiles/user-read-profile1.ini` and `profiles/receiver-profile2.ini` — user-provided snapshots.
 - `captures/` — raw reports and USB descriptors used for reverse engineering.
 - `udev/70-redragon-m686.rules` — optional VID/PID-scoped access rule for direct CLI use.
 - `build/` — generated build output, gitignored; run the build commands above.
 
 The upstream project and manufacturer are independent and unofficial. Use the
-experimental writer at your own risk. The original GUI/CLI/helper scripts in
-this workspace have no license selected yet; add a `LICENSE` file before
-publishing if your distribution requires one.
+experimental writer at your own risk. This workspace's GUI, CLI, helper, model,
+packaging files, and tests are licensed under the MIT license in `LICENSE`.
+The vendored `upstream/` code remains GPL-3.0-or-later; see
+`THIRD_PARTY_NOTICES.md`.

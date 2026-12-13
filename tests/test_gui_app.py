@@ -155,6 +155,37 @@ class GuiAppTests(unittest.TestCase):
         finally:
             root.destroy()
 
+    def test_launch_read_shows_live_battery(self):
+        source = (ROOT / "profiles/user-read-profile1.ini").read_text(
+            encoding="utf-8"
+        ) + "lightmode=rainbow\n"
+        live_source = source.replace("dpi1=400\n", "dpi1=4000\n").replace(
+            "Battery level: 30 %", "Battery level: 85 %"
+        )
+        live = _profile(live_source)
+        root = tk.Tk()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_path = Path(tmp)
+                user_config = tmp_path / "pending.ini"
+                user_config.write_text(source, encoding="utf-8")
+                helper = tmp_path / "helper"
+                helper.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+                helper.chmod(0o700)
+                with mock.patch.multiple(
+                    m686_gui,
+                    USER_CONFIG=user_config,
+                    HELPER=helper,
+                    read_live_profile=mock.Mock(return_value=(live, "")),
+                    shutil=mock.Mock(which=mock.Mock(return_value="/usr/bin/pkexec")),
+                ):
+                    app = M686App(root)
+                    self.assertEqual(app.profile.battery_percent, 85)
+                    self.assertEqual(app.battery_var.get(), "Battery: 85%")
+                    self.assertIn("battery is 85%", app.status_var.get())
+        finally:
+            root.destroy()
+
     def test_compare_readback_detects_dpi_and_button_mismatches(self):
         source = (ROOT / "profiles/user-read-profile1.ini").read_text(encoding="utf-8")
         old = _profile(source)
@@ -243,6 +274,7 @@ class GuiAppTests(unittest.TestCase):
                     self.assertEqual(app.dpi_vars[0].get(), "400")
                     self.assertIn("Live read failed", app.status_var.get())
                     self.assertIn("not a live read", app.status_var.get())
+                    self.assertEqual(app.battery_var.get(), "Battery: 30%")
                     self.assertEqual(errors, [])
             finally:
                 root.destroy()

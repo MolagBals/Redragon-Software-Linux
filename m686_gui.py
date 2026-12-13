@@ -92,6 +92,10 @@ def read_live_profile() -> tuple[M686Profile | None, str]:
     return profile, ""
 
 
+def _battery_text(profile: M686Profile) -> str:
+    return "unknown" if profile.battery_percent is None else f"{profile.battery_percent}%"
+
+
 def compare_readback(expected: M686Profile, actual: M686Profile) -> list[str]:
     """Compare the fields the M686 reader actually exposes."""
     issues: list[str] = []
@@ -137,12 +141,13 @@ class M686App:
             key: tk.StringVar(value=self.profile.buttons[key]) for key in BUTTONS
         }
         self.status_var = tk.StringVar(value=self._snapshot_status())
+        self.battery_var = tk.StringVar(value=f"Battery: {_battery_text(self.profile)}")
         self.live_read_ok = False
         self._build()
         self._refresh_from_device()
 
     def _snapshot_status(self) -> str:
-        battery = "unknown" if self.profile.battery_percent is None else f"{self.profile.battery_percent}%"
+        battery = _battery_text(self.profile)
         stage = "unknown" if self.profile.active_dpi_stage is None else str(self.profile.active_dpi_stage)
         source = "captured device read" if self.loaded_snapshot else "saved local profile"
         return f"Loaded {source}; captured battery {battery}; active DPI stage at capture: {stage}. Not a live read."
@@ -164,6 +169,7 @@ class M686App:
             text=f"Polling rate: {self.profile.report_rate} Hz (read-only; the current upstream M686 writer has no polling-rate write implementation).",
             wraplength=570,
         ).pack(anchor="w", pady=(0, 8))
+        ttk.Label(outer, textvariable=self.battery_var, wraplength=570).pack(anchor="w", pady=(0, 8))
 
         dpi = ttk.LabelFrame(outer, text="DPI stages (100–16000, step 100)", padding=8)
         dpi.pack(fill="x", pady=8)
@@ -225,6 +231,7 @@ class M686App:
         for key in BUTTONS:
             self.button_vars[key].set(profile.buttons[key])
         self.led_var.set(profile.led_mode)
+        self.battery_var.set(f"Battery: {_battery_text(profile)}")
 
     def _refresh_from_device(self) -> None:
         if not shutil.which("pkexec") or not HELPER.is_file():
@@ -249,7 +256,8 @@ class M686App:
         self.live_read_ok = True
         self._load_profile_into_widgets(merged)
         self.status_var.set(
-            "Live read from device (profile 1): DPI and buttons are current. "
+            f"Live read from device (profile 1): DPI and buttons are current; "
+            f"battery is {_battery_text(merged)}. "
             "Lighting mode is not reported by this backend, so it is not read back."
         )
 
